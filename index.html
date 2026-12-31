@@ -1,0 +1,2838 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0c0f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>SnapSave</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="preconnect" href="https://app.ytsave.to" />
+  <link rel="preconnect" href="https://socialdownloader.in" />
+  <link rel="preconnect" href="https://threadclik.com" />
+  <style>
+    :root {
+      --bg: #09090d;
+      --bg-glow:
+        radial-gradient(ellipse 80% 38% at 50% -8%, rgba(214, 1, 23, 0.19) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 32% at 88% 55%, rgba(37, 99, 235, 0.08) 0%, transparent 72%),
+        radial-gradient(ellipse 60% 30% at 12% 88%, rgba(147, 51, 234, 0.09) 0%, transparent 72%);
+      --surface: #14141b;
+      --surface-elev: rgba(22, 22, 30, 0.86);
+      --surface-2: #1f1f2a;
+      --border: rgba(255, 255, 255, 0.09);
+      --specular: rgba(255, 255, 255, 0.14);
+      --text: #ffffff;
+      --text-soft: #d5d6e2;
+      --muted: #8b8d9f;
+
+      --yt: #D60117;
+      --yt-soft: rgba(214, 1, 23, 0.2);
+      --yt-border: rgba(239, 35, 60, 0.46);
+      --yt-text: #ff5c6c;
+
+      --soc: #2563eb;
+      --soc-soft: rgba(37, 99, 235, 0.2);
+      --soc-border: rgba(59, 130, 246, 0.48);
+      --soc-text: #60a5fa;
+
+      --th: #9333ea;
+      --th-soft: rgba(147, 51, 234, 0.22);
+      --th-border: rgba(168, 85, 247, 0.5);
+      --th-text: #c084fc;
+
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.15);
+      --ok-border: rgba(34, 197, 94, 0.42);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --card-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+      --stage-bg: #0f0f15;
+
+      --active-accent: #D60117;
+      --active-soft: rgba(214, 1, 23, 0.2);
+      --active-border: rgba(239, 35, 60, 0.48);
+      --active-text: #ff5c6c;
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f5fa;
+      --bg-glow:
+        radial-gradient(ellipse 80% 38% at 50% -8%, rgba(214, 1, 23, 0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 32% at 88% 55%, rgba(37, 99, 235, 0.06) 0%, transparent 72%),
+        radial-gradient(ellipse 60% 30% at 12% 88%, rgba(147, 51, 234, 0.06) 0%, transparent 72%);
+      --surface: #ffffff;
+      --surface-elev: rgba(255, 255, 255, 0.92);
+      --surface-2: #eceff6;
+      --border: rgba(15, 23, 42, 0.09);
+      --specular: rgba(255, 255, 255, 0.95);
+      --text: #10121a;
+      --text-soft: #3a3f50;
+      --muted: #656b7d;
+
+      --yt-soft: rgba(214, 1, 23, 0.1);
+      --yt-border: rgba(214, 1, 23, 0.34);
+      --yt-text: #c80015;
+
+      --soc-soft: rgba(37, 99, 235, 0.1);
+      --soc-border: rgba(37, 99, 235, 0.34);
+      --soc-text: #1d4ed8;
+
+      --th-soft: rgba(147, 51, 234, 0.1);
+      --th-border: rgba(147, 51, 234, 0.34);
+      --th-text: #7e22ce;
+
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.1);
+      --ok-border: rgba(22, 163, 74, 0.35);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --card-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      --stage-bg: #f6f8fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input { user-select: text; }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Roboto", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image: var(--bg-glow);
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 18px calc(16px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Premium Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: #0c0c0f;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(168, 85, 247, 0.38);
+      box-shadow: 0 6px 18px rgba(147, 51, 234, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.5;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-name {
+      font-size: 18.5px;
+      font-weight: 800;
+      letter-spacing: -0.35px;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .brand-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .brand-dot.offline {
+      background: var(--warn);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 37px;
+      height: 37px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elev);
+      color: var(--text-soft);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: transform 0.12s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.91); }
+    .icon-btn svg { width: 17.5px; height: 17.5px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    .hist-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--yt);
+      border: 1.5px solid var(--surface);
+      display: none;
+    }
+
+    .hist-dot.show { display: block; }
+
+    /* Optional Install Banner */
+    .install-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-elev);
+      border: 1px solid var(--yt-border);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(12px);
+    }
+
+    .install-bar.show { display: flex; }
+
+    .install-btn {
+      border: none;
+      background: linear-gradient(145deg, #f3162a, #be0013);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Offline Alert Bar */
+    .offline-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--warn-soft);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--warn);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .offline-bar.show { display: flex; }
+
+    /* Center Stage */
+    .center-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 6px 0;
+    }
+
+    /* Compact Share Prompt Pill */
+    .tap-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: var(--active-soft);
+      border: 1px solid var(--active-border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--active-text);
+      backdrop-filter: blur(10px);
+      animation: fadeUp 0.22s ease;
+    }
+
+    .tap-banner.show { display: inline-flex; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Centered Rounded Square Cards Stack */
+    .square-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+    }
+
+    .sq-card {
+      position: relative;
+      width: clamp(158px, 45vw, 178px);
+      height: clamp(138px, 19.4vh, 156px);
+      border-radius: 28px;
+      padding: 14px 14px 13px;
+      border: 1.5px solid var(--c-border, var(--border));
+      background: radial-gradient(circle at 50% -10%, var(--c-soft, transparent) 0%, transparent 68%), var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      overflow: hidden;
+      transform: scale(1);
+      box-shadow: var(--card-shadow), inset 0 1px 0 var(--specular);
+      opacity: 0;
+      animation: cardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition:
+        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s ease,
+        box-shadow 0.22s ease,
+        opacity 0.22s ease;
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .sq-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.08) 0%, transparent 45%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .sq-card:active { transform: scale(0.93); }
+
+    .sq-corner {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      opacity: 0.8;
+      transition: transform 0.2s ease, opacity 0.2s ease, color 0.2s ease;
+    }
+
+    .sq-corner svg {
+      width: 11px;
+      height: 11px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.5;
+    }
+
+    .sq-card.auto-focus .sq-corner {
+      opacity: 1;
+      transform: translate(1.5px, -1.5px);
+      color: var(--text);
+    }
+
+    .sq-card.dimmed {
+      opacity: 0.26 !important;
+      transform: scale(0.94);
+    }
+
+    .sq-card.auto-focus {
+      border-color: var(--c-accent, #ff3548);
+      box-shadow: 0 0 0 3.5px var(--c-soft), 0 16px 36px var(--c-glow, rgba(0, 0, 0, 0.35)), inset 0 1px 0 var(--specular);
+    }
+
+    .sq-card.is-pressing { transform: scale(0.9) !important; }
+    .sq-card.tap-prompt { animation: breathe 1.35s ease-in-out infinite; opacity: 1; }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.035); }
+    }
+
+    .sq-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, var(--c-grad1, #3b82f6), var(--c-grad2, #1d4ed8));
+      box-shadow: 0 8px 18px var(--c-glow, rgba(0, 0, 0, 0.35)), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .sq-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .sq-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.25px;
+      line-height: 1.15;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sq-domain {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 2.5px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sq-card.auto-focus .sq-domain {
+      color: var(--c-text);
+      border-color: var(--c-border);
+      background: var(--c-soft);
+    }
+
+    /* Auto-Click Ripple + Tap Ring */
+    .click-ripple {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.15);
+      opacity: 0.85;
+      background: radial-gradient(circle, var(--c-ripple, rgba(255, 255, 255, 0.5)) 0%, transparent 70%);
+      animation: rippleOut 0.56s cubic-bezier(0.18, 0.89, 0.32, 1) forwards;
+    }
+
+    @keyframes rippleOut {
+      0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+    }
+
+    .tap-ring {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.6);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.35);
+      opacity: 0;
+      animation: tapPress 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes tapPress {
+      0% { transform: translate(-50%, -50%) scale(1.35); opacity: 0; }
+      28% { transform: translate(-50%, -50%) scale(0.7); opacity: 1; }
+      65% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+    }
+
+    /* Bottom 3-Step Paste Flow Card */
+    .flow-card {
+      width: 100%;
+      background: var(--surface-elev);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 11px 13px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: border-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .flow-card:active { transform: scale(0.985); }
+
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .f-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-soft);
+      white-space: nowrap;
+    }
+
+    .f-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .f-step.highlight .f-num {
+      background: var(--yt-soft);
+      border-color: var(--yt-border);
+      color: var(--yt-text);
+    }
+
+    .f-sep { color: var(--muted); font-size: 11px; opacity: 0.6; }
+
+    .flow-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+    }
+
+    .flow-note-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .flow-note-left svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      flex-shrink: 0;
+    }
+
+    .flow-tip-link {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-soft);
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       ANIMATED CLIPBOARD + HAND PASTE PREVIEW MODAL
+    ===================================================================== */
+    .preview-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 6, 10, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 120;
+    }
+
+    .preview-backdrop.open {
+      display: flex;
+      animation: fadeOverlay 0.2s ease;
+    }
+
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .preview-card {
+      width: 100%;
+      max-width: 368px;
+      background: var(--surface);
+      border: 1.5px solid var(--active-border);
+      border-radius: 28px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), inset 0 1px 0 var(--specular);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      position: relative;
+      overflow: hidden;
+      animation: cardPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardPopIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .pv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pv-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+    }
+
+    .pv-status.neutral {
+      background: var(--active-soft);
+      border-color: var(--active-border);
+      color: var(--active-text);
+    }
+
+    .pv-status svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.7; }
+
+    .pv-site-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .demo-stage {
+      position: relative;
+      width: 100%;
+      height: 192px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 50% 0%, var(--active-soft) 0%, transparent 66%),
+        var(--stage-bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      padding: 14px;
+    }
+
+    .clip-pill {
+      position: absolute;
+      top: 13px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: calc(100% - 26px);
+      max-width: 298px;
+      padding: 7px 9px 7px 10px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      z-index: 4;
+      animation: clipPulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes clipPulse {
+      0%, 28% { transform: translateX(-50%) scale(1); border-color: var(--border); }
+      38%, 54% { transform: translateX(-50%) scale(1.025); border-color: var(--ok-border); box-shadow: 0 0 0 3px var(--ok-soft), 0 8px 20px rgba(0,0,0,0.28); }
+      68%, 100% { transform: translateX(-50%) scale(1); border-color: var(--border); }
+    }
+
+    .clip-board-icon {
+      width: 31px;
+      height: 31px;
+      border-radius: 9px;
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .clip-board-icon svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.1; }
+
+    .clip-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .clip-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+      color: var(--ok);
+    }
+
+    .clip-url {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .recopy-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-soft);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .recopy-btn:active { transform: scale(0.93); }
+
+    .paste-bubble {
+      position: absolute;
+      top: 70px;
+      left: 44%;
+      transform: translateX(-50%) translateY(8px) scale(0.84);
+      opacity: 0;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #11131a;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      pointer-events: none;
+      animation: pasteBubblePop 2.6s ease-in-out infinite;
+    }
+
+    .paste-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 10px;
+      height: 10px;
+      background: #ffffff;
+    }
+
+    .paste-bubble svg { width: 13px; height: 13px; stroke: #16a34a; fill: none; stroke-width: 2.3; }
+
+    @keyframes pasteBubblePop {
+      0%, 27% { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.84); }
+      35%, 54% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+      59% { opacity: 1; transform: translateX(-50%) translateY(1px) scale(0.92); background: #dcfce7; }
+      67%, 100% { opacity: 0; transform: translateX(-50%) translateY(-4px) scale(0.9); }
+    }
+
+    .fly-link {
+      position: absolute;
+      left: 44%;
+      top: 52px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 14px var(--ok);
+      opacity: 0;
+      z-index: 5;
+      pointer-events: none;
+      animation: linkDrop 2.6s ease-in-out infinite;
+    }
+
+    @keyframes linkDrop {
+      0%, 55% { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+      60% { opacity: 1; transform: translate(-50%, 10px) scale(1.1); }
+      68% { opacity: 0; transform: translate(-50%, 70px) scale(0.4); }
+      100% { opacity: 0; }
+    }
+
+    .mock-box-wrap {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 20px;
+      height: 46px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 4px 4px 4px 12px;
+      gap: 8px;
+      z-index: 4;
+      animation: mockBoxGlow 2.6s ease-in-out infinite;
+    }
+
+    @keyframes mockBoxGlow {
+      0%, 15% { border-color: var(--border); box-shadow: none; }
+      22%, 62% { border-color: var(--active-border); box-shadow: 0 0 0 3px var(--active-soft); }
+      68%, 92% { border-color: var(--ok-border); box-shadow: 0 0 0 3px var(--ok-soft); }
+      100% { border-color: var(--border); box-shadow: none; }
+    }
+
+    .mock-field {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .mock-placeholder {
+      position: absolute;
+      left: 0;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      animation: phFade 2.6s ease-in-out infinite;
+    }
+
+    @keyframes phFade {
+      0%, 62% { opacity: 1; }
+      67%, 94% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    .mock-filled {
+      position: absolute;
+      left: 0;
+      right: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transform: translateY(4px);
+      animation: filledIn 2.6s ease-in-out infinite;
+    }
+
+    @keyframes filledIn {
+      0%, 63% { opacity: 0; transform: translateY(4px); }
+      70%, 93% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(4px); }
+    }
+
+    .mock-dl-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 9px;
+      background: var(--active-accent);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      animation: dlBtnReady 2.6s ease-in-out infinite;
+    }
+
+    @keyframes dlBtnReady {
+      0%, 66% { filter: brightness(0.88); transform: scale(1); }
+      73%, 88% { filter: brightness(1.12); transform: scale(1.04); box-shadow: 0 4px 14px var(--active-soft); }
+      100% { filter: brightness(0.88); transform: scale(1); }
+    }
+
+    .hand-ring {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2.5px solid var(--active-text);
+      background: var(--active-soft);
+      pointer-events: none;
+      z-index: 7;
+      left: 44%;
+      top: 146px;
+      transform: translate(-50%, -50%) scale(0.3);
+      opacity: 0;
+      animation: handRingAnim 2.6s ease-in-out infinite;
+    }
+
+    @keyframes handRingAnim {
+      0%, 17% { opacity: 0; top: 146px; transform: translate(-50%, -50%) scale(0.3); }
+      21% { opacity: 0.95; top: 146px; transform: translate(-50%, -50%) scale(0.85); }
+      31% { opacity: 0; top: 146px; transform: translate(-50%, -50%) scale(1.7); }
+      52% { opacity: 0; top: 86px; transform: translate(-50%, -50%) scale(0.3); border-color: var(--ok); background: var(--ok-soft); }
+      57% { opacity: 0.95; top: 86px; transform: translate(-50%, -50%) scale(0.85); border-color: var(--ok); background: var(--ok-soft); }
+      65% { opacity: 0; top: 86px; transform: translate(-50%, -50%) scale(1.65); border-color: var(--ok); background: var(--ok-soft); }
+      100% { opacity: 0; }
+    }
+
+    .hand-pointer {
+      position: absolute;
+      left: 44%;
+      top: 148px;
+      width: 40px;
+      height: 40px;
+      z-index: 9;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+      transform-origin: 35% 15%;
+      animation: handChoreography 2.6s cubic-bezier(0.36, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes handChoreography {
+      0% { opacity: 0; transform: translate(42px, 34px) scale(1) rotate(8deg); }
+      12% { opacity: 1; transform: translate(-8px, 4px) scale(1) rotate(0deg); }
+      20%, 31% { opacity: 1; transform: translate(-10px, 0px) scale(0.86) rotate(-6deg); }
+      40% { opacity: 1; transform: translate(-6px, -46px) scale(1) rotate(0deg); }
+      50% { opacity: 1; transform: translate(-8px, -58px) scale(1) rotate(0deg); }
+      56%, 62% { opacity: 1; transform: translate(-10px, -60px) scale(0.85) rotate(-7deg); }
+      74% { opacity: 0.9; transform: translate(26px, -18px) scale(1) rotate(6deg); }
+      88%, 100% { opacity: 0; transform: translate(44px, 18px) scale(0.95) rotate(10deg); }
+    }
+
+    .pv-copy {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pv-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.25px; }
+    .pv-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .pv-desc strong { color: var(--text); }
+
+    .pv-prog-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pv-prog-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .pv-prog-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .pv-prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--active-accent);
+    }
+
+    .pv-actions { display: flex; gap: 9px; }
+
+    .pv-cancel {
+      flex: 0.62;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pv-open {
+      flex: 1.48;
+      height: 46px;
+      border-radius: 14px;
+      border: none;
+      background: var(--active-accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 8px 20px var(--active-soft);
+    }
+
+    .pv-open:active, .pv-cancel:active { transform: scale(0.97); }
+
+    /* =====================================================================
+       SLIDE-UP BOTTOM SHEETS (HISTORY & PREFERENCES)
+    ===================================================================== */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 6, 10, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 110;
+    }
+
+    .sheet-backdrop.open { display: flex; }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 85dvh;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 26px 26px 0 0;
+      padding: 12px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 -16px 42px rgba(0, 0, 0, 0.58);
+      animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      margin: 0 auto 2px;
+      flex-shrink: 0;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-clear-btn {
+      background: none;
+      border: none;
+      color: var(--yt-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .sheet-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* History List */
+    .hist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .hist-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 15px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .hist-item:active { transform: scale(0.985); }
+
+    .hist-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--b-soft, var(--surface));
+      color: var(--b-text, var(--text));
+      border: 1px solid var(--b-border, var(--border));
+    }
+
+    .hist-info { flex: 1; min-width: 0; }
+    .hist-url { font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hist-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .hist-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .mini-act {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-soft);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .mini-act:active { transform: scale(0.9); }
+    .mini-act svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+
+    .empty-box {
+      text-align: center;
+      padding: 26px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Preferences Sheet */
+    .pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pref-title { font-size: 13.5px; font-weight: 700; }
+    .pref-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .switch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 9px 4px 5px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .switch-pill.on { background: var(--yt-soft); border-color: var(--yt-border); }
+
+    .sw-track {
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--bg);
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .switch-pill.on .sw-track { background: var(--yt); }
+
+    .sw-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s;
+    }
+
+    .switch-pill.on .sw-thumb { transform: translateX(14px); }
+
+    .sw-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .switch-pill.on .sw-label { color: var(--yt-text); }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--yt);
+      color: #ffffff;
+    }
+
+    /* Downloader Sites Header + Plus Button */
+    .sites-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .sites-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sites-sec-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.1px;
+    }
+
+    .add-url-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--yt-border);
+      background: var(--yt-soft);
+      color: var(--yt-text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    .add-url-btn:active { transform: scale(0.94); }
+    .add-url-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.6; }
+
+    /* Inline Add Custom URL Form */
+    .add-form {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px;
+      border-radius: 15px;
+      background: var(--surface-2);
+      border: 1px solid var(--yt-border);
+      animation: fadeUp 0.18s ease;
+    }
+
+    .add-form.open { display: flex; }
+
+    .add-form-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--yt-text);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .color-dot.selected {
+      border-color: var(--text);
+      transform: scale(1.14);
+    }
+
+    .add-form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .add-cancel-btn {
+      flex: 0.7;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-soft);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-submit-btn {
+      flex: 1.3;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(145deg, #f3162a, #be0013);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .add-submit-btn:active, .add-cancel-btn:active { transform: scale(0.97); }
+
+    .url-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .field-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .url-inp {
+      width: 100%;
+      height: 39px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .add-form .url-inp {
+      background: var(--surface);
+    }
+
+    .url-inp:focus {
+      border-color: var(--yt-border);
+    }
+
+    /* Custom Site Row in Settings */
+    .custom-site-item {
+      padding: 10px 11px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cs-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cs-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .cs-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cs-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cs-del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--yt-text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .cs-del-btn:active { transform: scale(0.9); }
+
+    .cs-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cs-inputs .url-inp {
+      background: var(--surface);
+      height: 36px;
+      font-size: 12px;
+    }
+
+    .pref-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .pref-reset {
+      flex: 0.7;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pref-save {
+      flex: 1.3;
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(145deg, #f3162a, #be0013);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(18px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 150;
+      white-space: nowrap;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="./icon-192.png" alt="SnapSave" width="42" height="42" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+          <svg style="display:none;" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-name">SnapSave</div>
+          <div class="brand-tag">
+            <span id="netDot" class="brand-dot"></span>
+            <span id="netLabel">Smart Media Hub</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="historyBtn" class="icon-btn" type="button" aria-label="Recent Shared Links" title="Recent Shared Links">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="histDot" class="hist-dot"></span>
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="Preferences" title="Preferences">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch Theme" title="Switch Theme"></button>
+      </div>
+    </header>
+
+    <div id="installBar" class="install-bar">
+      <span>Install SnapSave to appear in Share menu</span>
+      <button id="installBtn" class="install-btn" type="button">Install</button>
+    </div>
+
+    <div id="offlineBar" class="offline-bar">
+      <span>No internet connection — connect to open downloaders</span>
+    </div>
+
+    <main class="center-stage">
+      <div id="tapBanner" class="tap-banner"></div>
+
+      <!-- Dynamic Centered Rounded Square Cards (Built-in + User-Added Custom Sites) -->
+      <div id="squareStack" class="square-stack"></div>
+    </main>
+
+    <!-- Bottom 3-Step Paste Guidance Card -->
+    <button id="flowCard" class="flow-card" type="button" aria-label="Watch Paste Preview">
+      <div class="flow-steps">
+        <span class="f-step"><span class="f-num">1</span>Share Link</span>
+        <span class="f-sep">→</span>
+        <span class="f-step"><span class="f-num">2</span>Auto-Copied</span>
+        <span class="f-sep">→</span>
+        <span class="f-step highlight"><span class="f-num">3</span>Tap Paste</span>
+      </div>
+      <div class="flow-note">
+        <span class="flow-note-left">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Browser security requires 1 manual paste</span>
+        </span>
+        <span class="flow-tip-link">Preview ›</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- Animated Clipboard + Hand Paste Preview Modal -->
+  <div id="previewModal" class="preview-backdrop">
+    <div id="previewCard" class="preview-card">
+      <div class="pv-head">
+        <span id="pvStatus" class="pv-status">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="pvStatusText">Link Copied</span>
+        </span>
+        <span id="pvDomain" class="pv-site-tag">app.ytsave.to</span>
+      </div>
+
+      <div class="demo-stage">
+        <div class="clip-pill">
+          <div class="clip-board-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+              <rect x="9" y="3" width="6" height="4" rx="1"/>
+              <path d="M9 14l2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="clip-meta">
+            <span class="clip-label">Clipboard Ready</span>
+            <span id="clipUrlText" class="clip-url">https://youtu.be/your-video</span>
+          </div>
+          <button id="recopyBtn" class="recopy-btn" type="button">Copy</button>
+        </div>
+
+        <div class="paste-bubble" aria-hidden="true">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+          </svg>
+          <span>Paste</span>
+        </div>
+
+        <span class="fly-link" aria-hidden="true"></span>
+
+        <div class="mock-box-wrap" aria-hidden="true">
+          <div class="mock-field">
+            <span class="mock-placeholder">Long press box to paste...</span>
+            <span id="mockFilledUrl" class="mock-filled">https://youtu.be/your-video</span>
+          </div>
+          <span class="mock-dl-btn">Download</span>
+        </div>
+
+        <span class="hand-ring" aria-hidden="true"></span>
+
+        <svg class="hand-pointer" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M18 22V10.5C18 8.6 19.5 7 21.4 7C23.3 7 24.8 8.6 24.8 10.5V19.2C25.5 18.6 26.4 18.2 27.4 18.2C28.8 18.2 30 19 30.6 20.1C31.3 19.6 32.1 19.3 33.1 19.3C34.5 19.3 35.8 20.2 36.3 21.4C36.9 21.1 37.6 20.9 38.3 20.9C40.2 20.9 41.7 22.4 41.7 24.3V31.5C41.7 38.1 36.5 43 30 43H24.6C19.8 43 16.2 40.3 14.1 36L10.3 28.4C9.4 26.6 10.1 24.4 11.9 23.5C13.6 22.7 15.6 23.3 16.6 24.8L18 27V22Z" fill="#ffffff" stroke="#18181f" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M24.8 19.2V25M30.6 20.1V25.5M36.3 21.4V26.2" stroke="#18181f" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="pv-copy">
+        <div id="pvTitle" class="pv-title">Paste Link on Next Screen</div>
+        <div id="pvDesc" class="pv-desc">Opening <strong>YTSave</strong> — long press the link box and tap <strong>Paste</strong>.</div>
+      </div>
+
+      <div id="pvProgWrap" class="pv-prog-wrap">
+        <div class="pv-prog-meta">
+          <span id="pvStageLabel">Launching downloader...</span>
+          <span id="pvCountdown">2.6s</span>
+        </div>
+        <div class="pv-prog-track">
+          <div id="pvProgFill" class="pv-prog-fill"></div>
+        </div>
+      </div>
+
+      <div class="pv-actions">
+        <button id="pvCancelBtn" class="pv-cancel" type="button">Cancel</button>
+        <button id="pvOpenBtn" class="pv-open" type="button">
+          <span id="pvOpenLabel">Open YTSave Now</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M7 17L17 7M17 7H8M17 7v9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Up Recent Shared Links Sheet -->
+  <div id="historyModal" class="sheet-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-title">Recent Shared Links</div>
+        <div class="sheet-head-right">
+          <button id="clearHistBtn" class="sheet-clear-btn" type="button">Clear</button>
+          <button id="closeHistBtn" class="sheet-close" type="button" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="histList" class="hist-list"></div>
+    </div>
+  </div>
+
+  <!-- Slide-Up Preferences Sheet -->
+  <div id="settingsModal" class="sheet-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-title">Preferences</div>
+        <button id="closeSetBtn" class="sheet-close" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="pref-row">
+        <div>
+          <div class="pref-title">Paste Guide Preview</div>
+          <div class="pref-sub">Show Clipboard &amp; Hand animation before opening</div>
+        </div>
+        <div id="togglePreview" class="switch-pill on" role="button" tabindex="0">
+          <div class="sw-track"><div class="sw-thumb"></div></div>
+          <span id="togglePreviewLbl" class="sw-label">ON</span>
+        </div>
+      </div>
+
+      <div class="pref-row">
+        <div>
+          <div class="pref-title">Preview Duration</div>
+          <div class="pref-sub">Speed before auto-opening website</div>
+        </div>
+        <div class="seg-group">
+          <button id="spdFast" class="seg-btn" type="button" data-ms="1600">Fast</button>
+          <button id="spdNormal" class="seg-btn active" type="button" data-ms="2600">Normal</button>
+        </div>
+      </div>
+
+      <div class="pref-row">
+        <div>
+          <div class="pref-title">Haptic Feedback</div>
+          <div class="pref-sub">Subtle vibration on tap &amp; auto-click</div>
+        </div>
+        <div id="toggleHaptic" class="switch-pill on" role="button" tabindex="0">
+          <div class="sw-track"><div class="sw-thumb"></div></div>
+          <span id="toggleHapticLbl" class="sw-label">ON</span>
+        </div>
+      </div>
+
+      <!-- Downloader Sites + Plus Button to Add Any Custom URL -->
+      <div class="sites-section">
+        <div class="sites-sec-head">
+          <span class="sites-sec-title">Downloader Sites</span>
+          <button id="toggleAddFormBtn" class="add-url-btn" type="button" aria-label="Add new URL">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/></svg>
+            <span>Add URL</span>
+          </button>
+        </div>
+
+        <!-- Inline Add New Site Form -->
+        <div id="addSiteForm" class="add-form">
+          <div class="add-form-head">
+            <span>Add New Downloader URL</span>
+          </div>
+          <div>
+            <label class="field-lbl" for="newSiteName">Card Name</label>
+            <input id="newSiteName" class="url-inp" type="text" placeholder="e.g. Instagram, Pinterest, TikTok" maxlength="24" />
+          </div>
+          <div>
+            <label class="field-lbl" for="newSiteUrl">Website URL</label>
+            <input id="newSiteUrl" class="url-inp" type="url" placeholder="https://example.com/" />
+          </div>
+          <div>
+            <label class="field-lbl" for="newSiteMatch">Auto-Match Domain (Optional)</label>
+            <input id="newSiteMatch" class="url-inp" type="text" placeholder="e.g. instagram.com, pin.it (for auto-click on share)" />
+          </div>
+          <div>
+            <span class="field-lbl">Card Color</span>
+            <div id="colorPickerRow" class="color-row"></div>
+          </div>
+          <div class="add-form-actions">
+            <button id="cancelAddBtn" class="add-cancel-btn" type="button">Cancel</button>
+            <button id="confirmAddBtn" class="add-submit-btn" type="button">+ Add Card</button>
+          </div>
+        </div>
+
+        <!-- Built-in 3 Sites -->
+        <div class="url-fields">
+          <div>
+            <label class="field-lbl" for="inpYtUrl">YouTube Site URL</label>
+            <input id="inpYtUrl" class="url-inp" type="url" />
+          </div>
+          <div>
+            <label class="field-lbl" for="inpSocUrl">Social Media Site URL</label>
+            <input id="inpSocUrl" class="url-inp" type="url" />
+          </div>
+          <div>
+            <label class="field-lbl" for="inpThUrl">Threads Site URL</label>
+            <input id="inpThUrl" class="url-inp" type="url" />
+          </div>
+        </div>
+
+        <!-- Custom Added Sites List in Settings -->
+        <div id="customSitesSettingsList" class="url-fields"></div>
+
+        <div class="pref-btns">
+          <button id="resetUrlsBtn" class="pref-reset" type="button">Reset Default</button>
+          <button id="saveUrlsBtn" class="pref-save" type="button">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DEFAULT_URLS = {
+      yt: "https://app.ytsave.to/",
+      soc: "https://socialdownloader.in/",
+      th: "https://threadclik.com/"
+    };
+
+    const PALETTES = {
+      red: {
+        accent: "#D60117", grad1: "#f6182c", grad2: "#ae0012",
+        softDark: "rgba(214, 1, 23, 0.2)", softLight: "rgba(214, 1, 23, 0.1)",
+        borderDark: "rgba(239, 35, 60, 0.46)", borderLight: "rgba(214, 1, 23, 0.34)",
+        textDark: "#ff5c6c", textLight: "#c80015",
+        glow: "rgba(214, 1, 23, 0.38)", ripple: "rgba(255, 65, 82, 0.62)"
+      },
+      blue: {
+        accent: "#2563eb", grad1: "#3b82f6", grad2: "#1d4ed8",
+        softDark: "rgba(37, 99, 235, 0.2)", softLight: "rgba(37, 99, 235, 0.1)",
+        borderDark: "rgba(59, 130, 246, 0.48)", borderLight: "rgba(37, 99, 235, 0.34)",
+        textDark: "#60a5fa", textLight: "#1d4ed8",
+        glow: "rgba(37, 99, 235, 0.38)", ripple: "rgba(96, 165, 250, 0.62)"
+      },
+      purple: {
+        accent: "#9333ea", grad1: "#a855f7", grad2: "#6d28d9",
+        softDark: "rgba(147, 51, 234, 0.22)", softLight: "rgba(147, 51, 234, 0.1)",
+        borderDark: "rgba(168, 85, 247, 0.5)", borderLight: "rgba(147, 51, 234, 0.34)",
+        textDark: "#c084fc", textLight: "#7e22ce",
+        glow: "rgba(147, 51, 234, 0.4)", ripple: "rgba(192, 132, 252, 0.65)"
+      },
+      teal: {
+        accent: "#0d9488", grad1: "#14b8a6", grad2: "#0f766e",
+        softDark: "rgba(20, 184, 166, 0.2)", softLight: "rgba(13, 148, 136, 0.1)",
+        borderDark: "rgba(45, 212, 191, 0.48)", borderLight: "rgba(13, 148, 136, 0.35)",
+        textDark: "#2dd4bf", textLight: "#0f766e",
+        glow: "rgba(20, 184, 166, 0.36)", ripple: "rgba(45, 212, 191, 0.62)"
+      },
+      pink: {
+        accent: "#db2777", grad1: "#ec4899", grad2: "#be185d",
+        softDark: "rgba(236, 72, 153, 0.2)", softLight: "rgba(219, 39, 119, 0.1)",
+        borderDark: "rgba(244, 114, 182, 0.48)", borderLight: "rgba(219, 39, 119, 0.35)",
+        textDark: "#f472b6", textLight: "#be185d",
+        glow: "rgba(236, 72, 153, 0.38)", ripple: "rgba(244, 114, 182, 0.62)"
+      },
+      orange: {
+        accent: "#ea580c", grad1: "#f97316", grad2: "#c2410c",
+        softDark: "rgba(249, 115, 22, 0.2)", softLight: "rgba(234, 88, 12, 0.1)",
+        borderDark: "rgba(251, 146, 60, 0.48)", borderLight: "rgba(234, 88, 12, 0.35)",
+        textDark: "#fb923c", textLight: "#c2410c",
+        glow: "rgba(249, 115, 22, 0.38)", ripple: "rgba(251, 146, 60, 0.62)"
+      },
+      emerald: {
+        accent: "#059669", grad1: "#10b981", grad2: "#047857",
+        softDark: "rgba(16, 185, 129, 0.2)", softLight: "rgba(5, 150, 105, 0.1)",
+        borderDark: "rgba(52, 211, 153, 0.48)", borderLight: "rgba(5, 150, 105, 0.35)",
+        textDark: "#34d399", textLight: "#047857",
+        glow: "rgba(16, 185, 129, 0.38)", ripple: "rgba(52, 211, 153, 0.62)"
+      },
+      indigo: {
+        accent: "#4f46e5", grad1: "#6366f1", grad2: "#4338ca",
+        softDark: "rgba(99, 102, 241, 0.2)", softLight: "rgba(79, 70, 229, 0.1)",
+        borderDark: "rgba(129, 140, 248, 0.48)", borderLight: "rgba(79, 70, 229, 0.35)",
+        textDark: "#818cf8", textLight: "#4338ca",
+        glow: "rgba(99, 102, 241, 0.38)", ripple: "rgba(129, 140, 248, 0.62)"
+      }
+    };
+
+    const CUSTOM_COLOR_KEYS = ["teal", "pink", "orange", "emerald", "indigo", "blue"];
+
+    const ICON_SVGS = {
+      yt: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42a2.5 2.5 0 0 0-1.76 1.77C2 8.76 2 12 2 12s0 3.24.42 4.81a2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77C22 15.24 22 12 22 12s0-3.24-.42-4.81zM10 15V9l5.2 3-5.2 3z"/></svg>`,
+      soc: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+      th: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>`,
+      custom: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></svg>`
+    };
+
+    const BUILTIN_SITES = [
+      {
+        key: "yt",
+        title: "YouTube",
+        short: "YT",
+        siteName: "YTSave",
+        color: "red",
+        iconType: "yt",
+        sampleUrl: "https://youtu.be/your-video",
+        url: localStorage.getItem("ss_url_yt") || DEFAULT_URLS.yt,
+        builtin: true
+      },
+      {
+        key: "soc",
+        title: "Social Media",
+        short: "SOC",
+        siteName: "SocialDownloader",
+        color: "blue",
+        iconType: "soc",
+        sampleUrl: "https://instagram.com/reel/...",
+        url: localStorage.getItem("ss_url_soc") || DEFAULT_URLS.soc,
+        builtin: true
+      },
+      {
+        key: "th",
+        title: "Threads",
+        short: "TH",
+        siteName: "ThreadClik",
+        color: "purple",
+        iconType: "th",
+        sampleUrl: "https://threads.net/@user/post/...",
+        url: localStorage.getItem("ss_url_th") || DEFAULT_URLS.th,
+        builtin: true
+      }
+    ];
+
+    const CUSTOM_SITES_KEY = "ss_custom_sites_v1";
+    const HISTORY_KEY = "ss_shared_hist_v2";
+    const $ = (id) => document.getElementById(id);
+
+    const prefs = {
+      theme: localStorage.getItem("ss_theme") || "dark",
+      showPreview: localStorage.getItem("ss_show_preview") !== "false",
+      previewMs: Number(localStorage.getItem("ss_preview_ms")) || 2600,
+      haptic: localStorage.getItem("ss_haptic") !== "false"
+    };
+
+    let customSites = [];
+    try { customSites = JSON.parse(localStorage.getItem(CUSTOM_SITES_KEY) || "[]"); } catch { customSites = []; }
+    if (!Array.isArray(customSites)) customSites = [];
+
+    let historyList = [];
+    try { historyList = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { historyList = []; }
+    if (!Array.isArray(historyList)) historyList = [];
+
+    let selectedNewColor = "teal";
+    let pendingSharedUrl = "";
+    let activePreviewUrl = "";
+    let activeTargetKey = "yt";
+    let deferredPrompt = null;
+    let activeTimers = [];
+    let countdownInterval = null;
+
+    function getAllSites() {
+      return [...BUILTIN_SITES, ...customSites];
+    }
+
+    function getSiteByKey(key) {
+      return getAllSites().find((s) => s.key === key) || BUILTIN_SITES[0];
+    }
+
+    function getPalette(colorKey) {
+      return PALETTES[colorKey] || PALETTES.teal;
+    }
+
+    function paletteVarsForTheme(colorKey) {
+      const p = getPalette(colorKey);
+      const isLight = prefs.theme === "light";
+      return {
+        accent: p.accent,
+        grad1: p.grad1,
+        grad2: p.grad2,
+        soft: isLight ? p.softLight : p.softDark,
+        border: isLight ? p.borderLight : p.borderDark,
+        text: isLight ? p.textLight : p.textDark,
+        glow: p.glow,
+        ripple: p.ripple
+      };
+    }
+
+    function applyAccentVars(el, colorKey) {
+      const v = paletteVarsForTheme(colorKey);
+      el.style.setProperty("--active-accent", v.accent);
+      el.style.setProperty("--active-soft", v.soft);
+      el.style.setProperty("--active-border", v.border);
+      el.style.setProperty("--active-text", v.text);
+    }
+
+    function getDomain(url) {
+      try { return new URL(url).hostname.replace(/^www\./, ""); }
+      catch { return String(url || "").replace(/^https?:\/\//i, "").split("/")[0] || "custom"; }
+    }
+
+    function normalizeHttpUrl(raw) {
+      const trimmed = String(raw || "").trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "https://" + trimmed;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function vibrate(pattern) {
+      if (!prefs.haptic) return;
+      try { if (navigator.vibrate) navigator.vibrate(pattern); } catch {}
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._tid);
+      t._tid = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function clearTimers() {
+      activeTimers.forEach((t) => clearTimeout(t));
+      activeTimers = [];
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+    }
+
+    function saveCustomSites() {
+      try { localStorage.setItem(CUSTOM_SITES_KEY, JSON.stringify(customSites)); } catch {}
+    }
+
+    // ---- Dynamic Home Cards Renderer ----
+    function renderHomeCards() {
+      const stack = $("squareStack");
+      const all = getAllSites();
+      stack.innerHTML = all.map((site, idx) => {
+        const v = paletteVarsForTheme(site.color);
+        const domain = getDomain(site.url);
+        const iconSvg = ICON_SVGS[site.iconType] || ICON_SVGS.custom;
+        const styleAttr = `--c-accent:${v.accent};--c-grad1:${v.grad1};--c-grad2:${v.grad2};--c-soft:${v.soft};--c-border:${v.border};--c-text:${v.text};--c-glow:${v.glow};--c-ripple:${v.ripple};animation-delay:${Math.min(idx * 0.05, 0.3)}s;`;
+        return `
+          <button class="sq-card" data-site-key="${escapeHtml(site.key)}" type="button" style="${styleAttr}">
+            <span class="sq-corner" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H9M17 7v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="sq-icon">${iconSvg}</div>
+            <div class="sq-text">
+              <div class="sq-title">${escapeHtml(site.title)}</div>
+              <div class="sq-domain" data-domain-for="${escapeHtml(site.key)}">${escapeHtml(domain)}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function getCardEl(siteKey) {
+      return document.querySelector(`.sq-card[data-site-key="${CSS.escape(siteKey)}"]`);
+    }
+
+    function getDomainEl(siteKey) {
+      return document.querySelector(`[data-domain-for="${CSS.escape(siteKey)}"]`);
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", prefs.theme);
+      localStorage.setItem("ss_theme", prefs.theme);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", prefs.theme === "light" ? "#f3f5fa" : "#0c0c0f");
+      $("themeBtn").innerHTML = prefs.theme === "dark"
+        ? `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke-linecap="round"/></svg>`
+        : `<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-linejoin="round"/></svg>`;
+      renderHomeCards();
+      renderHistory();
+    }
+
+    function syncNetworkUI() {
+      const online = navigator.onLine !== false;
+      $("netDot").classList.toggle("offline", !online);
+      $("netLabel").textContent = online ? "Smart Media Hub" : "Offline Mode";
+      $("offlineBar").classList.toggle("show", !online);
+    }
+
+    function closePreviewAndReset() {
+      clearTimers();
+      $("previewModal").classList.remove("open");
+      $("pvProgFill").style.transition = "none";
+      $("pvProgFill").style.width = "0%";
+      getAllSites().forEach((s) => {
+        const el = getCardEl(s.key);
+        if (el) {
+          el.classList.remove("auto-focus", "is-pressing", "dimmed", "tap-prompt");
+          el.querySelectorAll(".click-ripple, .tap-ring").forEach((n) => n.remove());
+        }
+        const sub = getDomainEl(s.key);
+        if (sub) sub.textContent = getDomain(s.url);
+      });
+      $("tapBanner").className = "tap-banner";
+      $("tapBanner").textContent = "";
+    }
+
+    function extractUrl(text) {
+      const s = String(text || "").trim();
+      if (!s) return "";
+      const m = s.match(/https?:\/\/[^\s"'<>]+/i);
+      if (m) return m[0].replace(/[),.;!?'"\]}]+$/, "");
+      const bare = s.match(/(?:www\.|m\.)?(?:youtube\.com|youtu\.be|music\.youtube\.com|threads\.net|threads\.com|instagram\.com|instagr\.am|facebook\.com|fb\.watch|fb\.com|x\.com|twitter\.com|pinterest\.com|pin\.it|reddit\.com|redd\.it|tiktok\.com|t\.me|vimeo\.com|sharechat\.com|snapchat\.com|linkedin\.com)\/[^\s"'<>]+/i);
+      return bare ? "https://" + bare[0].replace(/[),.;!?'"\]}]+$/, "") : "";
+    }
+
+    function detectPlatform(url) {
+      const u = String(url || "").toLowerCase();
+
+      // 1. Check user-added Custom Sites with Auto-Match keywords FIRST
+      for (const cs of customSites) {
+        const rawMatches = String(cs.match || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+        if (rawMatches.some((kw) => u.includes(kw))) {
+          return { ...cs, name: cs.title, badge: cs.short || cs.title.slice(0, 3).toUpperCase() };
+        }
+      }
+
+      // 2. Built-in YouTube
+      if (u.includes("youtube.com") || u.includes("youtu.be")) {
+        return { ...BUILTIN_SITES[0], name: "YouTube", badge: "YT" };
+      }
+
+      // 3. Built-in Threads
+      if (u.includes("threads.net") || u.includes("threads.com")) {
+        return { ...BUILTIN_SITES[2], name: "Threads", badge: "TH" };
+      }
+
+      // 4. Built-in Social Media fallback
+      let name = "Social Media", badge = "SOC";
+      if (u.includes("instagram.com") || u.includes("instagr.am")) { name = "Instagram"; badge = "IG"; }
+      else if (u.includes("facebook.com") || u.includes("fb.watch") || u.includes("fb.com")) { name = "Facebook"; badge = "FB"; }
+      else if (u.includes("x.com") || u.includes("twitter.com")) { name = "X / Twitter"; badge = "X"; }
+      else if (u.includes("tiktok.com")) { name = "TikTok"; badge = "TT"; }
+      else if (u.includes("pinterest.com") || u.includes("pin.it")) { name = "Pinterest"; badge = "PIN"; }
+      else if (u.includes("reddit.com") || u.includes("redd.it")) { name = "Reddit"; badge = "RD"; }
+      else if (u.includes("snapchat.com")) { name = "Snapchat"; badge = "SC"; }
+      else if (u.includes("linkedin.com")) { name = "LinkedIn"; badge = "IN"; }
+      else if (u.includes("sharechat.com")) { name = "ShareChat"; badge = "SH"; }
+      else if (u.includes("t.me") || u.includes("telegram.")) { name = "Telegram"; badge = "TG"; }
+      return { ...BUILTIN_SITES[1], name, badge };
+    }
+
+    async function copyText(text) {
+      if (!text) return false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:-9999px;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return !!ok;
+      } catch {
+        return false;
+      }
+    }
+
+    // ---- Recent Shared History ----
+    function formatAgo(ts) {
+      const diff = Math.max(0, Math.floor(Date.now() / 1000 - (ts || 0)));
+      if (diff < 60) return "Just now";
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return `${Math.floor(diff / 86400)}d ago`;
+    }
+
+    function saveToHistory(url, target) {
+      if (!url) return;
+      historyList = historyList.filter((x) => x.url !== url);
+      historyList.unshift({
+        url,
+        key: target.key,
+        color: target.color || "blue",
+        name: target.name || target.title,
+        badge: target.badge || target.short || "URL",
+        ts: Math.floor(Date.now() / 1000)
+      });
+      historyList = historyList.slice(0, 10);
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList)); } catch {}
+      renderHistory();
+    }
+
+    function renderHistory() {
+      $("histDot").classList.toggle("show", historyList.length > 0);
+      $("clearHistBtn").style.display = historyList.length ? "inline-block" : "none";
+      const list = $("histList");
+
+      if (!historyList.length) {
+        list.innerHTML = `<div class="empty-box">No shared links yet.<br/>Share a video from YouTube, Instagram, Facebook or Threads to SnapSave.</div>`;
+        return;
+      }
+
+      list.innerHTML = historyList.map((item, idx) => {
+        const site = getSiteByKey(item.key);
+        const v = paletteVarsForTheme(item.color || site.color);
+        return `
+          <div class="hist-item" data-open-idx="${idx}">
+            <span class="hist-badge" style="--b-soft:${v.soft};--b-text:${v.text};--b-border:${v.border};">${escapeHtml(item.badge || "VID")}</span>
+            <div class="hist-info">
+              <div class="hist-url">${escapeHtml(item.url.replace(/^https?:\/\/(www\.)?/i, ""))}</div>
+              <div class="hist-meta">${escapeHtml(item.name)} • ${escapeHtml(formatAgo(item.ts))}</div>
+            </div>
+            <div class="hist-actions">
+              <button class="mini-act" type="button" data-copy-idx="${idx}" title="Copy Link">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+              <button class="mini-act" type="button" data-del-idx="${idx}" title="Remove">
+                <svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function spawnClickEffects(card) {
+      const ripple = document.createElement("span");
+      ripple.className = "click-ripple";
+      ripple.style.left = "50%";
+      ripple.style.top = "50%";
+      card.appendChild(ripple);
+
+      const ring = document.createElement("span");
+      ring.className = "tap-ring";
+      ring.style.left = "50%";
+      ring.style.top = "50%";
+      card.appendChild(ring);
+
+      activeTimers.push(setTimeout(() => {
+        ripple.remove();
+        ring.remove();
+      }, 600));
+    }
+
+    function navigateToSite(targetKey) {
+      if (navigator.onLine === false) {
+        showToast("Connect to internet to open downloader");
+        closePreviewAndReset();
+        return;
+      }
+      const target = getSiteByKey(targetKey);
+      window.location.href = target.url;
+    }
+
+    // ---- Animated Clipboard + Hand Paste Preview ----
+    function openPastePreview(targetKey, options = {}) {
+      const {
+        displayUrl = "",
+        realUrl = "",
+        copied = true,
+        autoRedirectMs = prefs.previewMs,
+        demoOnly = false
+      } = options;
+
+      const target = getSiteByKey(targetKey);
+      const siteDomain = getDomain(target.url);
+      const siteLabel = target.siteName || target.title;
+      activeTargetKey = target.key;
+      activePreviewUrl = realUrl || "";
+
+      const previewUrl = displayUrl || target.sampleUrl || `https://${siteDomain}/...`;
+      applyAccentVars($("previewCard"), target.color);
+      $("pvDomain").textContent = siteDomain;
+      $("clipUrlText").textContent = previewUrl;
+      $("mockFilledUrl").textContent = previewUrl;
+      $("recopyBtn").style.display = realUrl ? "inline-block" : "none";
+
+      const statusEl = $("pvStatus");
+      statusEl.className = copied ? "pv-status" : "pv-status neutral";
+      $("pvStatusText").textContent = demoOnly
+        ? "How Paste Works"
+        : (copied ? "Link Copied ✓" : "Manual Paste");
+
+      $("pvTitle").textContent = demoOnly
+        ? "Long Press & Tap Paste"
+        : "Paste Link on Next Screen";
+      $("pvDesc").innerHTML = demoOnly
+        ? `When <strong>${escapeHtml(siteLabel)}</strong> opens, long press the box and tap <strong>Paste</strong>.`
+        : `Opening <strong>${escapeHtml(siteLabel)}</strong> — long press the link box and tap <strong>Paste</strong>.`;
+
+      $("pvCancelBtn").textContent = demoOnly ? "Close" : "Cancel";
+      $("pvOpenLabel").textContent = demoOnly ? `Open ${siteLabel}` : `Open ${siteLabel} Now`;
+
+      const progWrap = $("pvProgWrap");
+      const progFill = $("pvProgFill");
+      progFill.style.transition = "none";
+      progFill.style.width = "0%";
+
+      $("previewModal").classList.add("open");
+
+      if (!demoOnly && autoRedirectMs > 0) {
+        progWrap.style.display = "flex";
+        const startTs = Date.now();
+        $("pvCountdown").textContent = (autoRedirectMs / 1000).toFixed(1) + "s";
+
+        countdownInterval = setInterval(() => {
+          const left = Math.max(0, autoRedirectMs - (Date.now() - startTs));
+          $("pvCountdown").textContent = (left / 1000).toFixed(1) + "s";
+          if (left <= 0) { clearInterval(countdownInterval); countdownInterval = null; }
+        }, 100);
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            progFill.style.transition = `width ${autoRedirectMs}ms linear`;
+            progFill.style.width = "100%";
+          });
+        });
+
+        activeTimers.push(setTimeout(() => navigateToSite(target.key), autoRedirectMs + 60));
+      } else {
+        progWrap.style.display = "none";
+      }
+    }
+
+    // ---- Card Click Motion -> Clipboard + Hand Preview ----
+    function triggerClickThenPreview(targetKey, options = {}) {
+      clearTimers();
+      const { isManual = false, displayUrl = "", realUrl = "", copied = true } = options;
+      const target = getSiteByKey(targetKey);
+      const cardEl = getCardEl(target.key);
+      if (!cardEl) return;
+
+      getAllSites().forEach((s) => {
+        const el = getCardEl(s.key);
+        if (!el) return;
+        el.classList.remove("auto-focus", "is-pressing", "dimmed", "tap-prompt");
+        if (s.key === target.key) el.classList.add("auto-focus");
+        else el.classList.add("dimmed");
+      });
+
+      try { cardEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch {}
+
+      const pressDelay = isManual ? 20 : 280;
+      const releaseDelay = pressDelay + 220;
+      const nextDelay = pressDelay + 420;
+
+      activeTimers.push(setTimeout(() => {
+        cardEl.classList.add("is-pressing");
+        spawnClickEffects(cardEl);
+        vibrate(14);
+      }, pressDelay));
+
+      activeTimers.push(setTimeout(() => {
+        cardEl.classList.remove("is-pressing");
+      }, releaseDelay));
+
+      activeTimers.push(setTimeout(() => {
+        if (prefs.showPreview) {
+          openPastePreview(target.key, {
+            displayUrl,
+            realUrl,
+            copied,
+            autoRedirectMs: prefs.previewMs,
+            demoOnly: false
+          });
+        } else {
+          navigateToSite(target.key);
+        }
+      }, nextDelay));
+    }
+
+    async function handleSharedLaunch() {
+      const params = new URLSearchParams(window.location.search);
+      const candidates = [params.get("url"), params.get("text"), params.get("title"), window.location.search, window.location.hash];
+      let sharedUrl = "";
+
+      for (const raw of candidates) {
+        if (!raw) continue;
+        const found = extractUrl(raw);
+        if (found) { sharedUrl = found; break; }
+        try {
+          const dec = extractUrl(decodeURIComponent(raw));
+          if (dec) { sharedUrl = dec; break; }
+        } catch {}
+      }
+
+      if (!sharedUrl) return;
+
+      try { window.history.replaceState({}, document.title, window.location.pathname || "./"); } catch {}
+
+      const target = detectPlatform(sharedUrl);
+      pendingSharedUrl = sharedUrl;
+      saveToHistory(sharedUrl, target);
+
+      const copied = await copyText(sharedUrl);
+      const subEl = getDomainEl(target.key);
+
+      if (copied) {
+        if (subEl) subEl.textContent = "Copied • Opening...";
+        triggerClickThenPreview(target.key, {
+          isManual: false,
+          displayUrl: sharedUrl,
+          realUrl: sharedUrl,
+          copied: true
+        });
+      } else {
+        getAllSites().forEach((s) => {
+          const el = getCardEl(s.key);
+          if (!el) return;
+          if (s.key === target.key) {
+            el.classList.add("auto-focus", "tap-prompt");
+            const dEl = getDomainEl(s.key);
+            if (dEl) dEl.textContent = "Tap to Copy & Open";
+          } else {
+            el.classList.add("dimmed");
+          }
+        });
+        const banner = $("tapBanner");
+        applyAccentVars(banner, target.color);
+        banner.className = "tap-banner show";
+        banner.textContent = `${target.name} link ready — tap card to copy & open`;
+      }
+    }
+
+    // ---- Preferences & Custom Sites Management ----
+    function renderColorPicker() {
+      $("colorPickerRow").innerHTML = CUSTOM_COLOR_KEYS.map((ck) => {
+        const p = PALETTES[ck];
+        return `<button class="color-dot ${ck === selectedNewColor ? "selected" : ""}" type="button" data-color="${ck}" style="background:linear-gradient(145deg,${p.grad1},${p.grad2});" aria-label="${ck}"></button>`;
+      }).join("");
+    }
+
+    function renderCustomSitesInSettings() {
+      const container = $("customSitesSettingsList");
+      if (!customSites.length) {
+        container.innerHTML = "";
+        return;
+      }
+      container.innerHTML = customSites.map((cs, idx) => {
+        const p = getPalette(cs.color);
+        return `
+          <div class="custom-site-item" data-cs-idx="${idx}">
+            <div class="cs-top">
+              <div class="cs-title-wrap">
+                <span class="cs-swatch" style="background:${p.accent};"></span>
+                <span class="cs-name">${escapeHtml(cs.title)}</span>
+              </div>
+              <button class="cs-del-btn" type="button" data-cs-del="${idx}" title="Delete Site">✕</button>
+            </div>
+            <div class="cs-inputs">
+              <input class="url-inp" type="url" data-cs-url="${idx}" value="${escapeHtml(cs.url)}" placeholder="https://..." />
+              <input class="url-inp" type="text" data-cs-match="${idx}" value="${escapeHtml(cs.match || "")}" placeholder="Auto-match domain (optional, e.g. instagram.com)" />
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function syncPrefsUI() {
+      $("togglePreview").classList.toggle("on", prefs.showPreview);
+      $("togglePreviewLbl").textContent = prefs.showPreview ? "ON" : "OFF";
+
+      $("toggleHaptic").classList.toggle("on", prefs.haptic);
+      $("toggleHapticLbl").textContent = prefs.haptic ? "ON" : "OFF";
+
+      $("spdFast").classList.toggle("active", prefs.previewMs <= 1800);
+      $("spdNormal").classList.toggle("active", prefs.previewMs > 1800);
+
+      $("inpYtUrl").value = BUILTIN_SITES[0].url;
+      $("inpSocUrl").value = BUILTIN_SITES[1].url;
+      $("inpThUrl").value = BUILTIN_SITES[2].url;
+
+      renderColorPicker();
+      renderCustomSitesInSettings();
+    }
+
+    function toggleAddSiteForm(forceState) {
+      const form = $("addSiteForm");
+      const willOpen = typeof forceState === "boolean" ? forceState : !form.classList.contains("open");
+      form.classList.toggle("open", willOpen);
+      if (willOpen) {
+        $("newSiteName").value = "";
+        $("newSiteUrl").value = "";
+        $("newSiteMatch").value = "";
+        renderColorPicker();
+        setTimeout(() => $("newSiteName").focus(), 60);
+      }
+    }
+
+    // ---- Event Listeners ----
+    // Delegated click handler for all Home Cards (built-in + custom)
+    $("squareStack").addEventListener("click", async (e) => {
+      const card = e.target.closest(".sq-card");
+      if (!card) return;
+      const key = card.dataset.siteKey;
+      const target = getSiteByKey(key);
+      if (!target) return;
+
+      vibrate(10);
+      let copiedNow = false;
+      let urlToShow = target.sampleUrl || `https://${getDomain(target.url)}/...`;
+      let realUrl = "";
+
+      if (pendingSharedUrl) {
+        copiedNow = await copyText(pendingSharedUrl);
+        urlToShow = pendingSharedUrl;
+        realUrl = pendingSharedUrl;
+        pendingSharedUrl = "";
+      }
+
+      $("tapBanner").className = "tap-banner";
+      const subEl = getDomainEl(key);
+      if (subEl) subEl.textContent = copiedNow ? "Copied • Opening..." : "Opening...";
+      triggerClickThenPreview(key, {
+        isManual: true,
+        displayUrl: urlToShow,
+        realUrl,
+        copied: copiedNow
+      });
+    });
+
+    // Preview Modal Controls
+    $("recopyBtn").addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (!activePreviewUrl) return;
+      const ok = await copyText(activePreviewUrl);
+      vibrate(12);
+      showToast(ok ? "Link copied again ✓" : "Copy failed");
+    });
+
+    $("pvCancelBtn").addEventListener("click", () => {
+      pendingSharedUrl = "";
+      closePreviewAndReset();
+    });
+
+    $("pvOpenBtn").addEventListener("click", () => {
+      vibrate(12);
+      clearTimers();
+      navigateToSite(activeTargetKey);
+    });
+
+    $("previewModal").addEventListener("click", (e) => {
+      if (e.target === $("previewModal")) {
+        pendingSharedUrl = "";
+        closePreviewAndReset();
+      }
+    });
+
+    $("flowCard").addEventListener("click", () => {
+      vibrate(8);
+      openPastePreview("yt", {
+        displayUrl: "https://youtu.be/your-video-link",
+        realUrl: "",
+        copied: true,
+        autoRedirectMs: 0,
+        demoOnly: true
+      });
+    });
+
+    // History Drawer
+    const openHistory = () => { vibrate(8); renderHistory(); $("historyModal").classList.add("open"); };
+    const closeHistory = () => $("historyModal").classList.remove("open");
+
+    $("historyBtn").addEventListener("click", openHistory);
+    $("closeHistBtn").addEventListener("click", closeHistory);
+    $("historyModal").addEventListener("click", (e) => { if (e.target === $("historyModal")) closeHistory(); });
+
+    $("clearHistBtn").addEventListener("click", () => {
+      historyList = [];
+      try { localStorage.removeItem(HISTORY_KEY); } catch {}
+      renderHistory();
+      showToast("History cleared");
+    });
+
+    $("histList").addEventListener("click", async (e) => {
+      const copyBtn = e.target.closest("[data-copy-idx]");
+      if (copyBtn) {
+        e.stopPropagation();
+        const item = historyList[Number(copyBtn.dataset.copyIdx)];
+        if (item) {
+          const ok = await copyText(item.url);
+          vibrate(12);
+          showToast(ok ? "Link copied ✓" : "Copy failed");
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-del-idx]");
+      if (delBtn) {
+        e.stopPropagation();
+        historyList.splice(Number(delBtn.dataset.delIdx), 1);
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList)); } catch {}
+        renderHistory();
+        return;
+      }
+
+      const row = e.target.closest("[data-open-idx]");
+      if (row) {
+        const item = historyList[Number(row.dataset.openIdx)];
+        if (item) {
+          closeHistory();
+          const target = getSiteByKey(item.key);
+          const copied = await copyText(item.url);
+          triggerClickThenPreview(target.key, {
+            isManual: true,
+            displayUrl: item.url,
+            realUrl: item.url,
+            copied
+          });
+        }
+      }
+    });
+
+    // Preferences Sheet
+    const openSettings = () => {
+      vibrate(8);
+      toggleAddSiteForm(false);
+      syncPrefsUI();
+      $("settingsModal").classList.add("open");
+    };
+    const closeSettings = () => {
+      toggleAddSiteForm(false);
+      $("settingsModal").classList.remove("open");
+    };
+
+    $("settingsBtn").addEventListener("click", openSettings);
+    $("closeSetBtn").addEventListener("click", closeSettings);
+    $("settingsModal").addEventListener("click", (e) => { if (e.target === $("settingsModal")) closeSettings(); });
+
+    $("togglePreview").addEventListener("click", () => {
+      prefs.showPreview = !prefs.showPreview;
+      localStorage.setItem("ss_show_preview", String(prefs.showPreview));
+      vibrate(8);
+      syncPrefsUI();
+    });
+
+    $("toggleHaptic").addEventListener("click", () => {
+      prefs.haptic = !prefs.haptic;
+      localStorage.setItem("ss_haptic", String(prefs.haptic));
+      if (prefs.haptic) vibrate(12);
+      syncPrefsUI();
+    });
+
+    [$("spdFast"), $("spdNormal")].forEach((btn) => {
+      btn.addEventListener("click", () => {
+        prefs.previewMs = Number(btn.dataset.ms);
+        localStorage.setItem("ss_preview_ms", String(prefs.previewMs));
+        vibrate(8);
+        syncPrefsUI();
+      });
+    });
+
+    // + Add URL Form Events
+    $("toggleAddFormBtn").addEventListener("click", () => {
+      vibrate(8);
+      toggleAddSiteForm();
+    });
+
+    $("cancelAddBtn").addEventListener("click", () => toggleAddSiteForm(false));
+
+    $("colorPickerRow").addEventListener("click", (e) => {
+      const dot = e.target.closest("[data-color]");
+      if (!dot) return;
+      selectedNewColor = dot.dataset.color;
+      vibrate(6);
+      renderColorPicker();
+    });
+
+    $("confirmAddBtn").addEventListener("click", () => {
+      const rawName = $("newSiteName").value.trim();
+      const normalizedUrl = normalizeHttpUrl($("newSiteUrl").value);
+      const matchKw = $("newSiteMatch").value.trim();
+
+      if (!normalizedUrl || !normalizedUrl.includes(".")) {
+        showToast("Enter a valid website URL");
+        $("newSiteUrl").focus();
+        return;
+      }
+
+      const domain = getDomain(normalizedUrl);
+      const title = rawName || domain.split(".")[0].replace(/^./, (c) => c.toUpperCase());
+      const short = title.replace(/[^a-zA-Z0-9]/g, "").slice(0, 3).toUpperCase() || "URL";
+
+      customSites.push({
+        key: "c_" + Date.now().toString(36),
+        title,
+        short,
+        siteName: title,
+        url: normalizedUrl,
+        match: matchKw,
+        color: selectedNewColor,
+        iconType: "custom",
+        sampleUrl: normalizedUrl,
+        builtin: false
+      });
+
+      saveCustomSites();
+      renderHomeCards();
+      renderCustomSitesInSettings();
+      toggleAddSiteForm(false);
+      vibrate(14);
+      showToast(`${title} added ✓`);
+    });
+
+    // Delete Custom Site in Settings
+    $("customSitesSettingsList").addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-cs-del]");
+      if (!delBtn) return;
+      const idx = Number(delBtn.dataset.csDel);
+      const removed = customSites[idx];
+      if (!removed) return;
+      customSites.splice(idx, 1);
+      saveCustomSites();
+      renderHomeCards();
+      renderCustomSitesInSettings();
+      vibrate(10);
+      showToast(`${removed.title} removed`);
+    });
+
+    $("saveUrlsBtn").addEventListener("click", () => {
+      const yt = normalizeHttpUrl($("inpYtUrl").value);
+      const soc = normalizeHttpUrl($("inpSocUrl").value);
+      const th = normalizeHttpUrl($("inpThUrl").value);
+
+      if (yt.includes(".")) { BUILTIN_SITES[0].url = yt; localStorage.setItem("ss_url_yt", yt); }
+      if (soc.includes(".")) { BUILTIN_SITES[1].url = soc; localStorage.setItem("ss_url_soc", soc); }
+      if (th.includes(".")) { BUILTIN_SITES[2].url = th; localStorage.setItem("ss_url_th", th); }
+
+      // Save any edits made to custom site URLs & auto-match keywords
+      document.querySelectorAll("[data-cs-url]").forEach((inp) => {
+        const idx = Number(inp.dataset.csUrl);
+        const val = normalizeHttpUrl(inp.value);
+        if (customSites[idx] && val.includes(".")) {
+          customSites[idx].url = val;
+        }
+      });
+      document.querySelectorAll("[data-cs-match]").forEach((inp) => {
+        const idx = Number(inp.dataset.csMatch);
+        if (customSites[idx]) {
+          customSites[idx].match = inp.value.trim();
+        }
+      });
+
+      saveCustomSites();
+      renderHomeCards();
+      vibrate(14);
+      closeSettings();
+      showToast("Changes saved ✓");
+    });
+
+    $("resetUrlsBtn").addEventListener("click", () => {
+      BUILTIN_SITES[0].url = DEFAULT_URLS.yt;
+      BUILTIN_SITES[1].url = DEFAULT_URLS.soc;
+      BUILTIN_SITES[2].url = DEFAULT_URLS.th;
+      localStorage.removeItem("ss_url_yt");
+      localStorage.removeItem("ss_url_soc");
+      localStorage.removeItem("ss_url_th");
+      renderHomeCards();
+      syncPrefsUI();
+      vibrate(10);
+      showToast("Default URLs restored");
+    });
+
+    $("themeBtn").addEventListener("click", () => {
+      prefs.theme = prefs.theme === "dark" ? "light" : "dark";
+      vibrate(8);
+      applyTheme();
+    });
+
+    // Install PWA Banner
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      $("installBar").classList.add("show");
+    });
+
+    $("installBtn").addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      $("installBar").classList.remove("show");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      $("installBar").classList.remove("show");
+      showToast("SnapSave installed ✓");
+    });
+
+    window.addEventListener("online", syncNetworkUI);
+    window.addEventListener("offline", syncNetworkUI);
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) closePreviewAndReset();
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    applyTheme();
+    syncNetworkUI();
+    renderHistory();
+    handleSharedLaunch();
+  </script>
+</body>
+</html>
